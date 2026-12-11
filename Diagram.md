@@ -140,6 +140,8 @@ stop
 
 ## 4. Sequence diagram
 
+Sequence diagram ditulis sebagai alur utama (jalur berhasil). Kasus gagal atau ditolak dicatat lewat Note, dan percabangan lengkapnya ada di flowchart dan activity diagram.
+
 ### 4.1 Login
 ```mermaid
 sequenceDiagram
@@ -149,15 +151,11 @@ sequenceDiagram
     participant D as Database
     U->>R: Isi email dan password
     R->>A: signInWithPassword()
-    alt Data benar
-        A-->>R: Sesi login
-        R->>D: Ambil profil (nama, role)
-        D-->>R: Data profil
-        R-->>U: Tampilkan dashboard sesuai role
-    else Data salah
-        A-->>R: Error
-        R-->>U: Tampilkan "Login gagal"
-    end
+    A-->>R: Sesi login
+    R->>D: Ambil profil (nama, role)
+    D-->>R: Data profil
+    R-->>U: Tampilkan dashboard sesuai role
+    Note over U,A: Jika data salah, tampil pesan "Login gagal"
 ```
 
 ### 4.2 Setor dan verifikasi
@@ -175,13 +173,10 @@ sequenceDiagram
     M->>R: Isi berat asli
     R->>D: verifikasi_setoran(id, setuju, berat)
     D->>D: Cek role admin dan status
-    alt Disetujui
-        D->>D: Hitung total, status terverifikasi
-    else Ditolak
-        D->>D: Status ditolak
-    end
+    D->>D: Hitung total, status terverifikasi
     D-->>R: Berhasil
     R-->>M: Tampilkan hasil
+    Note over M,D: Jika sampah ditolak, status jadi "ditolak"
 ```
 
 ### 4.3 Tarik saldo
@@ -194,16 +189,12 @@ sequenceDiagram
     N->>R: Isi nominal dan metode
     R->>D: ajukan_penarikan(nominal, metode, info)
     D->>D: Cek minimal dan saldo tersedia
-    alt Valid
-        D-->>R: Status menunggu
-        R-->>N: Pengajuan terkirim
-        M->>R: Setujui atau tolak
-        R->>D: proses_penarikan(id, setuju)
-        D->>D: Ubah status
-        D-->>R: Berhasil
-        R-->>M: Tampilkan hasil
-    else Tidak valid
-        D-->>R: Error
-        R-->>N: Tampilkan pesan error
-    end
+    D-->>R: Status menunggu
+    R-->>N: Pengajuan terkirim
+    M->>R: Setujui atau tolak
+    R->>D: proses_penarikan(id, setuju)
+    D->>D: Ubah status
+    D-->>R: Berhasil
+    R-->>M: Tampilkan hasil
+    Note over N,D: Jika nominal/saldo tidak valid, tampil pesan error
 ```
