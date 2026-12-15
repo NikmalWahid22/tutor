@@ -1,0 +1,170 @@
+# Struktur Folder Project SetorHijau
+
+Disusun dari file yang sudah dibuat di chat, **bukan dari pemindaian repo langsung**. Untuk mencocokkan dengan repo kamu, jalankan `tree src /F` di folder project lalu bandingkan.
+
+Keterangan status:
+- **[main]** sudah ter-merge ke `main`
+- **[Fathan]** halaman nasabah, kode final ada di `docs/halaman/HALAMAN-*.md`
+- **[Rehan]** halaman admin, kode final belum dibuat (versi sederhana dari `TUGAS-REHAN.md` masih berlaku sementara)
+- **[hapus?]** sisa versi lama, tidak dipakai kode final
+
+## 1. Pohon folder
+
+```
+setorhijau/
+├── .env                      rahasia, TIDAK di-commit (ada di .gitignore)
+├── .env.example              contoh nama variabel tanpa nilai, boleh di-commit
+├── .gitignore
+├── index.html
+├── package.json
+├── vite.config.js
+├── README.md
+│
+├── docs/                     semua dokumen (bukan kode aplikasi)
+│   ├── PRD.md                kebutuhan produk dan aturan bisnis (02-prd.md)
+│   ├── DESIGN.md             sistem desain (warna, huruf)
+│   ├── PHASE1-PLAN.md        rencana dan hasil Phase 1
+│   ├── PHASE2-PLAN.md        rencana Phase 2
+│   ├── NOTES.md              keputusan, masalah, dan hasil terukur
+│   ├── DIAGRAM.md            sumber diagram (Mermaid dan PlantUML)
+│   ├── diagram/              hasil render diagram (PNG), tugas Rizky
+│   ├── halaman/              panduan per halaman: 00-DASAR.md, HALAMAN-*.md
+│   ├── tugas/                panduan lama per orang (TUGAS-*.md)
+│   └── sql/                  SQL untuk Supabase, jalankan berurutan
+│       ├── 05-supabase-schema.sql      sekali saja, TIDAK aman diulang
+│       ├── 06-statistik-publik.sql     aman diulang
+│       ├── 07-validasi-profil.sql      aman diulang
+│       └── 08-validasi-penarikan.sql   aman diulang
+│
+├── tes/
+│   └── tes-keamanan.mjs      skrip tes keamanan, dijalankan dengan node
+│
+├── public/                   file statis
+│
+└── src/
+    ├── main.jsx              titik masuk, memasang router dan AuthProvider
+    ├── App.jsx               daftar rute (lihat bagian 2)
+    ├── index.css             Tailwind, warna tema, font Urbanist, animasi masuk
+    │
+    ├── lib/
+    │   ├── supabase.js       koneksi Supabase (hanya kunci publik dari .env)
+    │   └── format.js         rupiah() dan kg()
+    │
+    ├── context/
+    │   ├── useAuth.js        AuthContext dan hook useAuth
+    │   └── AuthProvider.jsx  user, profil, loading, logout
+    │
+    ├── layouts/
+    │   └── DashboardLayout.jsx          kerangka nasabah dan admin [main]
+    │
+    ├── components/
+    │   ├── ProtectedRoute.jsx           penjaga halaman yang butuh login dan peran [main]
+    │   ├── GuestRoute.jsx               tamu saja; yang sudah login dialihkan [main]
+    │   ├── Navbar.jsx                   bar atas dashboard [main]
+    │   │
+    │   ├── ui/                          komponen dasar dipakai semua halaman [main]
+    │   │   ├── Button.jsx
+    │   │   ├── Card.jsx
+    │   │   ├── Input.jsx
+    │   │   └── StatusBadge.jsx
+    │   │
+    │   ├── dashboard/                   bagian navbar dan menu bawah [main]
+    │   │   ├── MenuTengah.jsx
+    │   │   ├── MenuAkun.jsx
+    │   │   ├── BottomNavDashboard.jsx
+    │   │   └── ikonMenu.js
+    │   │
+    │   ├── landing/                     halaman depan [main]
+    │   │   ├── LandingNav.jsx   Hero.jsx   Fitur.jsx   CaraKerja.jsx
+    │   │   ├── HargaList.jsx    Footer.jsx BottomNav.jsx
+    │   │   ├── KartuStatistik.jsx   KartuSetoranTerbaru.jsx   PolaSampah.jsx
+    │   │   └── menu.js   useBagianAktif.js   useAkunLanding.js
+    │   │
+    │   ├── auth/                        login dan daftar [main]
+    │   │   ├── AuthLayout.jsx   Ilustrasi.jsx   KolomInput.jsx
+    │   │
+    │   ├── beranda/                     Beranda nasabah [Fathan]
+    │   │   ├── hitung.js   useDataBeranda.js   KepalaKartu.jsx
+    │   │   ├── KartuSaldo.jsx   KartuTotalSampah.jsx
+    │   │   └── KomposisiSampah.jsx   HargaHariIni.jsx   TransaksiTerakhir.jsx
+    │   │
+    │   ├── setoran/                     Setor dan daftar setoran [Fathan]
+    │   │   ├── JenisPicker.jsx   RingkasanSetoran.jsx   KolomBerat.jsx
+    │   │   ├── ikonJenis.js
+    │   │   └── DaftarSetoran.jsx        dipakai halaman Riwayat
+    │   │
+    │   ├── penarikan/                   Tarik Saldo dan daftar penarikan [Fathan]
+    │   │   ├── KolomNominal.jsx   PilihMetode.jsx   KolomTeks.jsx
+    │   │   ├── KartuSaldoTersedia.jsx
+    │   │   └── DaftarPenarikan.jsx      dipakai halaman Riwayat
+    │   │
+    │   ├── riwayat/                     bagian halaman Riwayat [Fathan]
+    │   │   ├── TabRiwayat.jsx   FilterStatus.jsx   KosongRiwayat.jsx
+    │   │   └── BarisRiwayat.jsx   KepalaTabel.jsx   ikonStatus.js
+    │   │
+    │   └── admin/                       komponen halaman admin [Rehan]
+    │       ├── PanelVerifikasi.jsx
+    │       └── FormJenis.jsx
+    │
+    └── pages/
+        ├── public/                      [main]
+        │   ├── Landing.jsx   Login.jsx   Daftar.jsx
+        ├── nasabah/                     [Fathan]
+        │   ├── Dashboard.jsx   Setor.jsx   Riwayat.jsx   TarikSaldo.jsx
+        └── admin/                       [Rehan]
+            ├── Ringkasan.jsx   VerifikasiSetoran.jsx   Penarikan.jsx
+            └── HargaSampah.jsx   Nasabah.jsx
+```
+
+Sisa versi lama yang mungkin ada di repo (tidak dipakai kode final, boleh dihapus setelah halaman barunya ter-merge, dengan commit tersendiri):
+- `src/components/setor/` (PilihJenis.jsx, RingkasanSetor.jsx) [hapus?]
+- `src/hooks/useJenisSampah.js` [hapus?]
+- `src/components/landing/KartuContoh.jsx` kalau masih ada [hapus?]
+
+## 2. Rute (`src/App.jsx`)
+
+| Alamat | Halaman | Akses |
+|---|---|---|
+| `/` | Landing | semua orang |
+| `/login`, `/daftar` | Login, Daftar | tamu (yang sudah login dialihkan ke aplikasi) |
+| `/app` | Beranda | nasabah |
+| `/app/setor` | Setor | nasabah |
+| `/app/riwayat` | Riwayat | nasabah |
+| `/app/tarik` | Tarik Saldo | nasabah |
+| `/admin` | Ringkasan | admin |
+| `/admin/setoran` | Verifikasi setoran | admin |
+| `/admin/penarikan` | Penarikan | admin |
+| `/admin/harga` | Harga sampah | admin |
+| `/admin/nasabah` | Nasabah | admin |
+
+Pembatasan akses sebenarnya ada di sisi database (RLS dan fungsi di SQL). `ProtectedRoute` hanya mengatur tampilan.
+
+## 3. Alur data
+
+```
+Halaman (pages/) ──memanggil──> lib/supabase.js ──> Supabase
+      │                                   │
+      └─ memakai komponen dari            ├─ baca: tabel dan view (RLS membatasi per akun)
+         components/ dan lib/format.js    └─ ubah data penting: fungsi RPC
+                                             (ajukan_penarikan, verifikasi_setoran, proses_penarikan)
+```
+
+## 4. Aturan penamaan dan penempatan
+
+- Komponen: `PascalCase.jsx` (`KartuSaldo.jsx`). Hook: `useNama.js`. Fungsi bantu: `camelCase.js`.
+- **Huruf besar-kecil nama file harus sama persis dengan yang ditulis di `import`.** Windows tidak membedakan, tapi Linux dan deploy membedakan. Contoh masalah nyata: `IkonMenu.js` vs `ikonMenu.js`.
+- Satu halaman = satu file di `pages/`, bagian-bagiannya dipecah ke folder komponen bernama sesuai fitur (`beranda/`, `setoran/`, dst.).
+- Komponen yang dipakai lebih dari satu halaman masuk `components/ui/` (dasar) atau folder fitur pemiliknya.
+- Jangan commit: `.env`, `node_modules/`, `dist/`.
+- Satu topik = satu branch (`fitur/nama`) = satu PR. Hanya Nikmal yang menekan Merge.
+
+## 5. Kepemilikan (agar tidak bentrok)
+
+| Area | Pemilik |
+|---|---|
+| `components/ui`, `dashboard`, `landing`, `auth`, `layouts`, `context`, `lib`, `pages/public` | Nikmal |
+| `components/beranda`, `setoran`, `penarikan`, `riwayat`, `pages/nasabah` | Fathan |
+| `components/admin`, `pages/admin` | Rehan |
+| `docs/diagram` dan desain Stitch | Rizky |
+
+Mengubah file milik orang lain: minta lewat chat, jangan langsung diubah.
